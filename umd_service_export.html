@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>УМД Сервис</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; color: #1a1a1a; }
+
+    .screen { min-height: 100vh; display: flex; flex-direction: column; }
+    .page { display: none; }
+    .page.active { display: flex; flex-direction: column; flex: 1; }
+
+    /* Топбар */
+    .topbar { background: #fff; border-bottom: 1px solid #e5e5e3; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .topbar-logo { font-size: 15px; font-weight: 500; }
+    .topbar-logo span { font-weight: 400; color: #888; font-size: 13px; margin-left: 8px; }
+    .topbar-user { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #666; }
+    .topbar-profile-btn { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 4px 8px; border-radius: 8px; transition: background 0.1s; text-decoration: none; color: #666; }
+    .topbar-profile-btn:hover { background: #f5f5f3; color: #1a1a1a; }
+    .avatar { width: 30px; height: 30px; border-radius: 50%; background: #dbeafe; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: #1d4ed8; flex-shrink: 0; }
+
+    /* Layout */
+    .layout { display: flex; flex: 1; overflow: hidden; }
+    .sidebar { width: 220px; background: #fff; border-right: 1px solid #e5e5e3; padding: 16px 0; flex-shrink: 0; overflow-y: auto; }
+    .sidebar-section { padding: 0 12px; margin-bottom: 20px; }
+    .sidebar-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #aaa; padding: 0 8px; margin-bottom: 6px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; font-size: 14px; color: #666; cursor: pointer; transition: background 0.1s; }
+    .nav-item:hover { background: #f5f5f3; color: #1a1a1a; }
+    .nav-item.active { background: #f5f5f3; color: #1a1a1a; font-weight: 500; }
+    .nav-item i { font-size: 17px; }
+
+    .main { flex: 1; padding: 24px; overflow-y: auto; }
+    .page-title { font-size: 18px; font-weight: 500; margin-bottom: 4px; }
+    .page-sub { font-size: 13px; color: #888; margin-bottom: 20px; }
+
+    /* Карточки статистики */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .stat-card { background: #fff; border: 1px solid #e5e5e3; border-radius: 8px; padding: 14px 16px; }
+    .stat-label { font-size: 12px; color: #888; margin-bottom: 6px; }
+    .stat-value { font-size: 22px; font-weight: 500; }
+
+    /* Карточка */
+    .card { background: #fff; border: 1px solid #e5e5e3; border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+    .card-head { padding: 12px 16px; border-bottom: 1px solid #e5e5e3; display: flex; align-items: center; justify-content: space-between; }
+    .card-title { font-size: 14px; font-weight: 500; }
+    .card-body { padding: 20px; }
+
+    /* Таблица */
+    table { width: 100%; border-collapse: collapse; }
+    th { padding: 10px 16px; text-align: left; font-size: 12px; color: #888; font-weight: 400; border-bottom: 1px solid #e5e5e3; white-space: nowrap; }
+    td { padding: 10px 16px; font-size: 13px; border-bottom: 1px solid #e5e5e3; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafaf9; }
+
+    /* Бейджи */
+    .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 6px; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef9c3; color: #854d0e; }
+    .badge-info { background: #dbeafe; color: #1e40af; }
+    .badge-gray { background: #f5f5f3; color: #666; }
+
+    /* Кнопки */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; font-size: 13px; border: 1px solid #d1d1ce; border-radius: 8px; background: transparent; color: #1a1a1a; cursor: pointer; font-family: inherit; transition: all 0.1s; }
+    .btn:hover { background: #f5f5f3; }
+    .btn-primary { background: #1a1a1a; color: #fff; border-color: transparent; }
+    .btn-primary:hover { background: #333; }
+    .btn-danger { background: #fff; color: #dc2626; border-color: #fca5a5; }
+    .btn-danger:hover { background: #fef2f2; }
+    .btn-sm { padding: 4px 10px; font-size: 12px; }
+
+    /* Формы */
+    .form-group { margin-bottom: 16px; }
+    .form-label { font-size: 13px; color: #666; display: block; margin-bottom: 6px; }
+    .form-hint { font-size: 12px; color: #aaa; margin-top: 4px; }
+    .form-input { width: 100%; padding: 8px 12px; font-size: 14px; border: 1px solid #d1d1ce; border-radius: 8px; background: #fff; color: #1a1a1a; font-family: inherit; transition: border 0.1s; }
+    .form-input:focus { outline: none; border-color: #888; }
+    .form-input:disabled { background: #f5f5f3; color: #888; cursor: not-allowed; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .select-input { width: 100%; padding: 8px 12px; font-size: 14px; border: 1px solid #d1d1ce; border-radius: 8px; background: #fff; color: #1a1a1a; font-family: inherit; }
+    .select-input:focus { outline: none; border-color: #888; }
+    .select-input:disabled { background: #f5f5f3; color: #888; cursor: not-allowed; opacity: 0.7; }
+    .textarea-input { width: 100%; padding: 8px 12px; font-size: 14px; border: 1px solid #d1d1ce; border-radius: 8px; background: #fff; color: #1a1a1a; font-family: inherit; resize: vertical; min-height: 80px; }
+    .textarea-input:focus { outline: none; border-color: #888; }
+
+    /* Auth */
+    .auth-wrap { flex: 1; display: flex; align-items: center; justify-content: center; background: #f5f5f3; padding: 32px 0; }
+    .auth-box { background: #fff; border: 1px solid #e5e5e3; border-radius: 12px; padding: 32px 36px; width: 380px; }
+    .auth-title { font-size: 18px; font-weight: 500; margin-bottom: 4px; }
+    .auth-sub { font-size: 13px; color: #888; margin-bottom: 24px; }
+    .btn-full { width: 100%; justify-content: center; padding: 10px; font-size: 14px; margin-top: 8px; }
+    .link { color: #1a1a1a; text-decoration: underline; cursor: pointer; }
+    .link-muted { font-size: 13px; color: #888; text-decoration: none; }
+    .link-muted:hover { color: #1a1a1a; }
+
+    /* Профиль */
+    .profile-two-col { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: start; }
+    .avatar-lg { width: 72px; height: 72px; border-radius: 50%; background: #dbeafe; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; color: #1d4ed8; flex-shrink: 0; }
+    .info-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f0f0ee; font-size: 13px; }
+    .info-row:last-child { border-bottom: none; }
+    .info-row i { font-size: 16px; color: #aaa; width: 20px; text-align: center; }
+    .info-row .lbl { color: #888; min-width: 110px; }
+
+    /* Вкладки */
+    .tab-row { display: flex; gap: 2px; border-bottom: 1px solid #e5e5e3; margin-bottom: 20px; }
+    .tab { padding: 8px 16px; font-size: 13px; color: #888; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.1s; }
+    .tab:hover { color: #1a1a1a; }
+    .tab.active { color: #1a1a1a; font-weight: 500; border-bottom-color: #1a1a1a; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    /* Форма профиля */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 0; }
+    .form-grid .form-group.full { grid-column: 1 / -1; }
+    .form-grid .form-label { font-size: 12px; color: #888; }
+    .form-value { font-size: 14px; color: #1a1a1a; }
+
+    /* Тоггл */
+    .toggle { position: relative; display: inline-block; width: 36px; height: 20px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle .slider { position: absolute; cursor: pointer; inset: 0; background: #d1d1ce; border-radius: 20px; transition: .2s; }
+    .toggle .slider:before { content: ""; position: absolute; height: 14px; width: 14px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+    .toggle input:checked + .slider { background: #1a1a1a; }
+    .toggle input:checked + .slider:before { transform: translateX(16px); }
+
+    /* Разделитель */
+    .divider-row { display: flex; align-items: center; gap: 10px; margin: 4px 0; color: #ccc; font-size: 12px; }
+    .divider-row::before, .divider-row::after { content: ''; flex: 1; height: 1px; background: #e5e5e3; }
+
+    /* Пустое состояние */
+    .empty-state { text-align: center; padding: 48px 24px; color: #888; }
+    .empty-state i { font-size: 40px; margin-bottom: 12px; display: block; color: #d1d1ce; }
+    .empty-state p { font-size: 13px; margin-bottom: 16px; }
+
+    /* Строка действий */
+    .action-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .action-bar-left { display: flex; gap: 8px; align-items: center; }
+    .search-input { padding: 7px 12px; font-size: 13px; border: 1px solid #d1d1ce; border-radius: 8px; background: #fff; color: #1a1a1a; font-family: inherit; width: 220px; }
+    .search-input:focus { outline: none; border-color: #888; }
+
+    /* Шаг-форма */
+    .steps { display: flex; gap: 0; margin-bottom: 28px; }
+    .step { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; }
+    .step:not(:last-child)::after { content: ''; position: absolute; top: 14px; left: 50%; width: 100%; height: 1px; background: #e5e5e3; z-index: 0; }
+    .step.done::after { background: #1a1a1a; }
+    .step-circle { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #d1d1ce; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: #aaa; z-index: 1; position: relative; }
+    .step.active .step-circle { border-color: #1a1a1a; color: #1a1a1a; }
+    .step.done .step-circle { border-color: #1a1a1a; background: #1a1a1a; color: #fff; }
+    .step-label { font-size: 11px; color: #888; margin-top: 6px; text-align: center; }
+    .step.active .step-label { color: #1a1a1a; font-weight: 500; }
+
+    /* Алерт */
+    .alert { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .alert-info { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+
+    /* Пагинация */
+    .pagination { display: flex; align-items: center; gap: 4px; margin-top: 16px; justify-content: flex-end; }
+    .page-btn { padding: 5px 10px; font-size: 13px; border: 1px solid #d1d1ce; border-radius: 6px; background: transparent; color: #666; cursor: pointer; font-family: inherit; }
+    .page-btn:hover { background: #f5f5f3; }
+    .page-btn.active { background: #1a1a1a; color: #fff; border-color: transparent; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.min.js"></script>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- ВХОД -->
+<!-- ============================================================ -->
+<div id="page-login" class="page active screen">
+  <div class="topbar">
+    <div class="topbar-logo">УМД Сервис <span>Учебно-методическая документация</span></div>
+  </div>
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-title">Вход в систему</div>
+      <div class="auth-sub">Введите логин и пароль для входа</div>
+      <div class="form-group">
+        <label class="form-label">Логин</label>
+        <input type="text" class="form-input" placeholder="ivanov@university.ru">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Пароль</label>
+        <input type="password" class="form-input" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="goTo('menu', 'home')">
+        <i class="ti ti-login"></i> Войти
+      </button>
+      <div style="text-align:center;margin-top:16px;font-size:13px;color:#888;">
+        Нет аккаунта? <a class="link" onclick="goTo('register')">Зарегистрироваться</a>
+      </div>
+      <div style="text-align:center;margin-top:10px;">
+        <a class="link-muted" href="#">Забыли пароль?</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- РЕГИСТРАЦИЯ -->
+<!-- ============================================================ -->
+<div id="page-register" class="page screen">
+  <div class="topbar">
+    <div class="topbar-logo">УМД Сервис <span>Учебно-методическая документация</span></div>
+  </div>
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-title">Регистрация</div>
+      <div class="auth-sub">Заполните данные для создания аккаунта</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Фамилия</label>
+          <input type="text" class="form-input" placeholder="Иванов">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Имя</label>
+          <input type="text" class="form-input" placeholder="Иван">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Отчество</label>
+        <input type="text" class="form-input" placeholder="Иванович">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" placeholder="ivanov@university.ru">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Образовательное учреждение</label>
+        <select class="select-input" id="inst-sel" onchange="updateDepts()">
+          <option value="" disabled selected>Выберите учреждение</option>
+          <option value="sibadi">СибАДИ</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Кафедра</label>
+        <select class="select-input" id="dept-sel" disabled>
+          <option value="" disabled selected>Сначала выберите учреждение</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Пароль</label>
+        <input type="password" class="form-input" placeholder="••••••••">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Повторите пароль</label>
+        <input type="password" class="form-input" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary btn-full">
+        <i class="ti ti-user-plus"></i> Зарегистрироваться
+      </button>
+      <div style="text-align:center;margin-top:16px;font-size:13px;color:#888;">
+        Уже есть аккаунт? <a class="link" onclick="goTo('login')">Войти</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ОСНОВНОЙ ИНТЕРФЕЙС (все разделы через sidebar) -->
+<!-- ============================================================ -->
+<div id="page-menu" class="page screen">
+  <!-- Топбар -->
+  <div class="topbar">
+    <div class="topbar-logo">УМД Сервис <span>Учебно-методическая документация</span></div>
+    <div class="topbar-user">
+      <a class="topbar-profile-btn" onclick="showSection('profile')">
+        <span>Иванов И.И.</span>
+        <div class="avatar">ИИ</div>
+      </a>
+      <button class="btn" onclick="goTo('login')" style="padding:5px 10px;font-size:12px;">
+        <i class="ti ti-logout"></i> Выйти
+      </button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- Боковое меню -->
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Документация</div>
+        <div class="nav-item active" id="nav-home" onclick="showSection('home')"><i class="ti ti-home"></i> Главная</div>
+        <div class="nav-item" id="nav-docs" onclick="showSection('docs')"><i class="ti ti-file-text"></i> Мои документы</div>
+        <div class="nav-item" id="nav-rpd" onclick="showSection('rpd')"><i class="ti ti-plus"></i> Создать РПД</div>
+        <div class="nav-item" id="nav-fos" onclick="showSection('fos')"><i class="ti ti-clipboard-list"></i> Создать ФОС</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Данные</div>
+        <div class="nav-item" id="nav-plans" onclick="showSection('plans')"><i class="ti ti-book"></i> Учебные планы</div>
+        <div class="nav-item" id="nav-templates" onclick="showSection('templates')"><i class="ti ti-template"></i> Шаблоны</div>
+        <div class="nav-item" id="nav-competencies" onclick="showSection('competencies')"><i class="ti ti-certificate"></i> Компетенции</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Система</div>
+        <div class="nav-item" id="nav-users" onclick="showSection('users')"><i class="ti ti-users"></i> Пользователи</div>
+        <div class="nav-item" id="nav-settings" onclick="showSection('settings')"><i class="ti ti-settings"></i> Настройки</div>
+        <div class="nav-item" id="nav-profile" onclick="showSection('profile')"><i class="ti ti-user-circle"></i> Мой профиль</div>
+      </div>
+    </div>
+
+    <!-- Основная область -->
+    <div class="main">
+
+      <!-- ==================== ГЛАВНАЯ ==================== -->
+      <div id="section-home" class="tab-section active">
+        <div class="page-title">Главная</div>
+        <div class="page-sub">Обзор документации и последние действия</div>
+        <div class="stats">
+          <div class="stat-card"><div class="stat-label">Документов всего</div><div class="stat-value">24</div></div>
+          <div class="stat-card"><div class="stat-label">На проверке</div><div class="stat-value">3</div></div>
+          <div class="stat-card"><div class="stat-label">Утверждено</div><div class="stat-value">18</div></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:20px;">
+          <button class="btn btn-primary" onclick="showSection('rpd')"><i class="ti ti-plus"></i> Создать РПД</button>
+          <button class="btn" onclick="showSection('fos')"><i class="ti ti-clipboard-list"></i> Создать ФОС</button>
+          <button class="btn" onclick="openExportModal(0)"><i class="ti ti-download"></i> Экспорт</button>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Последние документы</div>
+            <button class="btn btn-sm" onclick="showSection('docs')"><i class="ti ti-arrow-right"></i> Все</button>
+          </div>
+          <table>
+            <thead><tr><th>Дисциплина</th><th>Тип</th><th>Обновлено</th><th>Статус</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>Базы данных</td><td>РПД</td><td>28.05.2025</td><td><span class="badge badge-ok">Утверждён</span></td><td><button class="btn btn-sm"><i class="ti ti-edit"></i></button></td></tr>
+              <tr><td>Программирование</td><td>ФОС</td><td>25.05.2025</td><td><span class="badge badge-warn">На проверке</span></td><td><button class="btn btn-sm"><i class="ti ti-edit"></i></button></td></tr>
+              <tr><td>Математика</td><td>РПД</td><td>20.05.2025</td><td><span class="badge badge-info">Черновик</span></td><td><button class="btn btn-sm"><i class="ti ti-edit"></i></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ==================== МОИ ДОКУМЕНТЫ ==================== -->
+      <div id="section-docs" class="tab-section">
+        <div class="page-title">Мои документы</div>
+        <div class="page-sub">Все созданные вами документы РПД и ФОС</div>
+        <div class="action-bar">
+          <div class="action-bar-left">
+            <input class="search-input" placeholder="Поиск по дисциплине...">
+            <select class="select-input" style="width:140px;">
+              <option value="">Все типы</option>
+              <option>РПД</option>
+              <option>ФОС</option>
+            </select>
+            <select class="select-input" style="width:160px;">
+              <option value="">Все статусы</option>
+              <option>Черновик</option>
+              <option>На проверке</option>
+              <option>Утверждён</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" onclick="showSection('rpd')"><i class="ti ti-plus"></i> Создать РПД</button>
+            <button class="btn" onclick="showSection('fos')"><i class="ti ti-clipboard-list"></i> Создать ФОС</button>
+          </div>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Дисциплина</th><th>Тип</th><th>Учебный год</th><th>Обновлено</th><th>Статус</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>Базы данных</td><td>РПД</td><td>2024/2025</td><td>28.05.2025</td><td><span class="badge badge-ok">Утверждён</span></td>
+                <td style="display:flex;gap:6px;"><button class="btn btn-sm"><i class="ti ti-eye"></i></button><button class="btn btn-sm"><i class="ti ti-edit"></i></button><button class="btn btn-sm" onclick="openExportModal(0)"><i class="ti ti-download"></i></button></td></tr>
+              <tr><td>Программирование</td><td>ФОС</td><td>2024/2025</td><td>25.05.2025</td><td><span class="badge badge-warn">На проверке</span></td>
+                <td style="display:flex;gap:6px;"><button class="btn btn-sm"><i class="ti ti-eye"></i></button><button class="btn btn-sm"><i class="ti ti-edit"></i></button><button class="btn btn-sm" onclick="openExportModal(1)"><i class="ti ti-download"></i></button></td></tr>
+              <tr><td>Математика</td><td>РПД</td><td>2024/2025</td><td>20.05.2025</td><td><span class="badge badge-info">Черновик</span></td>
+                <td style="display:flex;gap:6px;"><button class="btn btn-sm"><i class="ti ti-eye"></i></button><button class="btn btn-sm"><i class="ti ti-edit"></i></button><button class="btn btn-sm btn-danger"><i class="ti ti-trash"></i></button></td></tr>
+              <tr><td>Физика</td><td>РПД</td><td>2023/2024</td><td>10.01.2025</td><td><span class="badge badge-ok">Утверждён</span></td>
+                <td style="display:flex;gap:6px;"><button class="btn btn-sm"><i class="ti ti-eye"></i></button><button class="btn btn-sm"><i class="ti ti-edit"></i></button><button class="btn btn-sm" onclick="openExportModal(2)"><i class="ti ti-download"></i></button></td></tr>
+              <tr><td>Экономика</td><td>ФОС</td><td>2023/2024</td><td>05.01.2025</td><td><span class="badge badge-ok">Утверждён</span></td>
+                <td style="display:flex;gap:6px;"><button class="btn btn-sm"><i class="ti ti-eye"></i></button><button class="btn btn-sm"><i class="ti ti-edit"></i></button><button class="btn btn-sm" onclick="openExportModal(3)"><i class="ti ti-download"></i></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+        </div>
+      </div>
+
+      <!-- ==================== СОЗДАТЬ РПД ==================== -->
+      <div id="section-rpd" class="tab-section">
+        <div class="page-title">Создать РПД</div>
+        <div class="page-sub">Рабочая программа дисциплины — заполните данные по шагам</div>
+
+        <div class="steps">
+          <div class="step done">
+            <div class="step-circle"><i class="ti ti-check" style="font-size:12px;"></i></div>
+            <div class="step-label">Основное</div>
+          </div>
+          <div class="step active">
+            <div class="step-circle">2</div>
+            <div class="step-label">Содержание</div>
+          </div>
+          <div class="step">
+            <div class="step-circle">3</div>
+            <div class="step-label">Компетенции</div>
+          </div>
+          <div class="step">
+            <div class="step-circle">4</div>
+            <div class="step-label">Контроль</div>
+          </div>
+          <div class="step">
+            <div class="step-circle">5</div>
+            <div class="step-label">Готово</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">Основные сведения о дисциплине</div></div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Название дисциплины</label>
+                <input class="form-input" placeholder="Например: Базы данных">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Код дисциплины</label>
+                <input class="form-input" placeholder="Б1.О.14">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Направление подготовки</label>
+                <input class="form-input" placeholder="09.03.01 Информатика и ВТ">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Учебный год</label>
+                <select class="select-input">
+                  <option>2024/2025</option>
+                  <option>2025/2026</option>
+                  <option>2023/2024</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group">
+                <label class="form-label">Семестр</label>
+                <select class="select-input">
+                  <option>1</option><option>2</option><option>3</option><option>4</option>
+                  <option>5</option><option>6</option><option>7</option><option>8</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Кол-во часов</label>
+                <input class="form-input" placeholder="72">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Зачётные единицы</label>
+                <input class="form-input" placeholder="2">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Форма контроля</label>
+                <select class="select-input">
+                  <option>Экзамен</option>
+                  <option>Зачёт</option>
+                  <option>Зачёт с оценкой</option>
+                  <option>Курсовая работа</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Кафедра</label>
+                <input class="form-input" value="ИСЭИУ" disabled>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Цели освоения дисциплины</label>
+              <textarea class="textarea-input" placeholder="Опишите цели дисциплины..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Краткая аннотация</label>
+              <textarea class="textarea-input" placeholder="Краткое описание содержания дисциплины..."></textarea>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+              <button class="btn">Отмена</button>
+              <button class="btn"><i class="ti ti-device-floppy"></i> Сохранить черновик</button>
+              <button class="btn" onclick="openExportRpd()"><i class="ti ti-download"></i> Экспорт</button>
+              <button class="btn btn-primary">Далее <i class="ti ti-arrow-right"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== СОЗДАТЬ ФОС ==================== -->
+      <div id="section-fos" class="tab-section">
+        <div class="page-title">Создать ФОС</div>
+        <div class="page-sub">Фонд оценочных средств — оценочные материалы и критерии</div>
+
+        <div class="steps">
+          <div class="step active">
+            <div class="step-circle">1</div>
+            <div class="step-label">Дисциплина</div>
+          </div>
+          <div class="step">
+            <div class="step-circle">2</div>
+            <div class="step-label">Типы заданий</div>
+          </div>
+          <div class="step">
+            <div class="step-circle">3</div>
+            <div class="step-label">Задания</div>
+          </div>
+          <div class="step">
+            <div class="step-circle">4</div>
+            <div class="step-label">Критерии</div>
+          </div>
+          <div class="step">
+            <div class="step-circle">5</div>
+            <div class="step-label">Готово</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">Привязка к дисциплине</div></div>
+          <div class="card-body">
+            <div class="alert alert-info">
+              <i class="ti ti-info-circle"></i> Вы можете создать ФОС на основе существующего РПД или заполнить данные вручную.
+            </div>
+            <div class="form-group">
+              <label class="form-label">Выбрать существующий РПД</label>
+              <select class="select-input">
+                <option value="" disabled selected>Выберите дисциплину</option>
+                <option>Базы данных (РПД 2024/2025)</option>
+                <option>Математика (РПД 2024/2025)</option>
+                <option>Физика (РПД 2023/2024)</option>
+              </select>
+              <div class="form-hint">Данные дисциплины будут подставлены автоматически</div>
+            </div>
+            <div class="divider-row" style="margin: 20px 0;">или заполнить вручную</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Название дисциплины</label>
+                <input class="form-input" placeholder="Например: Программирование">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Учебный год</label>
+                <select class="select-input">
+                  <option>2024/2025</option>
+                  <option>2025/2026</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Семестр</label>
+                <select class="select-input">
+                  <option>1</option><option>2</option><option>3</option><option>4</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Форма контроля</label>
+                <select class="select-input">
+                  <option>Экзамен</option><option>Зачёт</option><option>Зачёт с оценкой</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+              <button class="btn">Отмена</button>
+              <button class="btn"><i class="ti ti-device-floppy"></i> Сохранить черновик</button>
+              <button class="btn" onclick="openExportFos()"><i class="ti ti-download"></i> Экспорт</button>
+              <button class="btn btn-primary">Далее <i class="ti ti-arrow-right"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== УЧЕБНЫЕ ПЛАНЫ ==================== -->
+      <div id="section-plans" class="tab-section">
+        <div class="page-title">Учебные планы</div>
+        <div class="page-sub">Загруженные учебные планы образовательных программ</div>
+        <div class="action-bar">
+          <input class="search-input" placeholder="Поиск по направлению...">
+          <button class="btn btn-primary"><i class="ti ti-upload"></i> Загрузить план</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Направление подготовки</th><th>Уровень</th><th>Год</th><th>Дисциплин</th><th>Загружен</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>09.03.01 Информатика и ВТ</td><td>Бакалавриат</td><td>2024</td><td>42</td><td>15.09.2024</td>
+                <td><button class="btn btn-sm"><i class="ti ti-eye"></i> Просмотр</button></td></tr>
+              <tr><td>38.03.01 Экономика</td><td>Бакалавриат</td><td>2024</td><td>38</td><td>16.09.2024</td>
+                <td><button class="btn btn-sm"><i class="ti ti-eye"></i> Просмотр</button></td></tr>
+              <tr><td>23.03.01 Технология транспортных процессов</td><td>Бакалавриат</td><td>2024</td><td>45</td><td>16.09.2024</td>
+                <td><button class="btn btn-sm"><i class="ti ti-eye"></i> Просмотр</button></td></tr>
+              <tr><td>09.03.01 Информатика и ВТ</td><td>Бакалавриат</td><td>2023</td><td>42</td><td>10.09.2023</td>
+                <td><button class="btn btn-sm"><i class="ti ti-eye"></i> Просмотр</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ==================== ШАБЛОНЫ ==================== -->
+      <div id="section-templates" class="tab-section">
+        <div class="page-title">Шаблоны</div>
+        <div class="page-sub">Шаблоны документов для формирования РПД и ФОС</div>
+        <div class="action-bar">
+          <input class="search-input" placeholder="Поиск шаблона...">
+          <button class="btn btn-primary"><i class="ti ti-plus"></i> Добавить шаблон</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Название</th><th>Тип</th><th>Версия</th><th>Обновлён</th><th>Статус</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>Шаблон РПД (ФГОС 3++)</td><td>РПД</td><td>2.1</td><td>01.09.2024</td><td><span class="badge badge-ok">Актуален</span></td>
+                <td style="display:flex;gap:6px;"><button class="btn btn-sm" onclick="openExportModal(4)"><i class="ti ti-download"></i></button><button class="btn btn-sm"><i class="ti ti-edit"></i></button></td></tr>
+              <tr><td>Шаблон ФОС (базовый)</td><td>ФОС</td><td>1.4</td><td>01.09.2024</td><td><span class="badge badge-ok">Актуален</span></td>
+                <td style="display:flex;gap:6px;"><button class="btn btn-sm" onclick="openExportModal(5)"><i class="ti ti-download"></i></button><button class="btn btn-sm"><i class="ti ti-edit"></i></button></td></tr>
+              <tr><td>Шаблон РПД (старый)</td><td>РПД</td><td>1.8</td><td>15.02.2023</td><td><span class="badge badge-warn">Устарел</span></td>
+                <td style="display:flex;gap:6px;"><button class="btn btn-sm" onclick="openExportModal(6)"><i class="ti ti-download"></i></button><button class="btn btn-sm btn-danger"><i class="ti ti-trash"></i></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ==================== КОМПЕТЕНЦИИ ==================== -->
+      <div id="section-competencies" class="tab-section">
+        <div class="page-title">Компетенции</div>
+        <div class="page-sub">Справочник компетенций ФГОС по направлениям подготовки</div>
+        <div class="action-bar">
+          <div class="action-bar-left">
+            <input class="search-input" placeholder="Поиск по коду или названию...">
+            <select class="select-input" style="width:200px;">
+              <option value="">Все направления</option>
+              <option>09.03.01 Информатика и ВТ</option>
+              <option>38.03.01 Экономика</option>
+            </select>
+          </div>
+          <button class="btn btn-primary"><i class="ti ti-plus"></i> Добавить</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Код</th><th>Тип</th><th>Описание</th><th>Направление</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><strong>УК-1</strong></td><td><span class="badge badge-info">Универсальная</span></td>
+                <td style="max-width:300px;">Способен осуществлять поиск, критический анализ и синтез информации</td>
+                <td>09.03.01</td><td><button class="btn btn-sm"><i class="ti ti-eye"></i></button></td></tr>
+              <tr><td><strong>УК-2</strong></td><td><span class="badge badge-info">Универсальная</span></td>
+                <td style="max-width:300px;">Способен определять круг задач в рамках поставленной цели</td>
+                <td>09.03.01</td><td><button class="btn btn-sm"><i class="ti ti-eye"></i></button></td></tr>
+              <tr><td><strong>ОПК-1</strong></td><td><span class="badge badge-gray">Общепрофессиональная</span></td>
+                <td style="max-width:300px;">Способен применять знания в области математики, физики и информатики</td>
+                <td>09.03.01</td><td><button class="btn btn-sm"><i class="ti ti-eye"></i></button></td></tr>
+              <tr><td><strong>ПК-1</strong></td><td><span class="badge badge-ok">Профессиональная</span></td>
+                <td style="max-width:300px;">Способен разрабатывать, отлаживать, тестировать программные средства</td>
+                <td>09.03.01</td><td><button class="btn btn-sm"><i class="ti ti-eye"></i></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ==================== ПОЛЬЗОВАТЕЛИ ==================== -->
+      <div id="section-users" class="tab-section">
+        <div class="page-title">Пользователи</div>
+        <div class="page-sub">Управление учётными записями системы</div>
+        <div class="action-bar">
+          <div class="action-bar-left">
+            <input class="search-input" placeholder="Поиск по ФИО или email...">
+            <select class="select-input" style="width:150px;">
+              <option value="">Все роли</option>
+              <option>Преподаватель</option>
+              <option>Методист</option>
+              <option>Кафедра</option>
+            </select>
+          </div>
+          <button class="btn btn-primary"><i class="ti ti-user-plus"></i> Добавить</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>ФИО</th><th>Email</th><th>Роль</th><th>Кафедра</th><th>Статус</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar" style="width:28px;height:28px;font-size:11px;">ИИ</div>Иванов Иван Иванович</div></td>
+                <td>ivanov@sibadi.ru</td><td><span class="badge badge-info">Преподаватель</span></td><td>ИСЭИУ</td>
+                <td><span class="badge badge-ok">Активен</span></td>
+                <td style="display:flex;gap:6px;"><button class="btn btn-sm"><i class="ti ti-edit"></i></button><button class="btn btn-sm btn-danger"><i class="ti ti-lock"></i></button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar" style="width:28px;height:28px;font-size:11px;background:#fce7f3;color:#9d174d;">ПА</div>Петрова Анна Сергеевна</div></td>
+                <td>petrova@sibadi.ru</td><td><span class="badge badge-warn">Методист</span></td><td>УМО</td>
+                <td><span class="badge badge-ok">Активен</span></td>
+                <td style="display:flex;gap:6px;"><button class="btn btn-sm"><i class="ti ti-edit"></i></button><button class="btn btn-sm btn-danger"><i class="ti ti-lock"></i></button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar" style="width:28px;height:28px;font-size:11px;background:#d1fae5;color:#065f46;">СВ</div>Сидоров Виктор Павлович</div></td>
+                <td>sidorov@sibadi.ru</td><td><span class="badge badge-gray">Кафедра</span></td><td>ИСЭИУ</td>
+                <td><span class="badge badge-ok">Активен</span></td>
+                <td style="display:flex;gap:6px;"><button class="btn btn-sm"><i class="ti ti-edit"></i></button><button class="btn btn-sm btn-danger"><i class="ti ti-lock"></i></button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar" style="width:28px;height:28px;font-size:11px;background:#f5f5f3;color:#888;">КМ</div>Козлов Михаил Иванович</div></td>
+                <td>kozlov@sibadi.ru</td><td><span class="badge badge-info">Преподаватель</span></td><td>ИСЭИУ</td>
+                <td><span class="badge badge-warn">Неактивен</span></td>
+                <td style="display:flex;gap:6px;"><button class="btn btn-sm"><i class="ti ti-edit"></i></button><button class="btn btn-sm"><i class="ti ti-lock-open"></i></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ==================== НАСТРОЙКИ ==================== -->
+      <div id="section-settings" class="tab-section">
+        <div class="page-title">Настройки</div>
+        <div class="page-sub">Конфигурация системы</div>
+
+        <div class="tab-row">
+          <div class="tab active" onclick="switchTab('stab', 'general', this)">Общие</div>
+          <div class="tab" onclick="switchTab('stab', 'doc', this)">Документы</div>
+          <div class="tab" onclick="switchTab('stab', 'access', this)">Доступ</div>
+        </div>
+
+        <!-- Общие -->
+        <div id="stab-general" class="tab-section active">
+          <div class="card">
+            <div class="card-head"><div class="card-title">Сведения об организации</div></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Полное наименование учреждения</label>
+                <input class="form-input" value="Сибирский государственный автомобильно-дорожный университет">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Краткое название</label>
+                  <input class="form-input" value="СибАДИ">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Год основания</label>
+                  <input class="form-input" value="1930">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Адрес</label>
+                <input class="form-input" placeholder="г. Омск, пр. Мира, 5">
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button class="btn btn-primary"><i class="ti ti-device-floppy"></i> Сохранить</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title">Текущий учебный год</div></div>
+            <div class="card-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Учебный год</label>
+                  <select class="select-input">
+                    <option selected>2024/2025</option>
+                    <option>2025/2026</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Дата начала</label>
+                  <input type="date" class="form-input" value="2024-09-01">
+                </div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button class="btn btn-primary"><i class="ti ti-device-floppy"></i> Сохранить</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Документы -->
+        <div id="stab-doc" class="tab-section">
+          <div class="card">
+            <div class="card-head"><div class="card-title">Параметры формирования документов</div></div>
+            <div class="card-body">
+              <div class="form-group" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+                <div>
+                  <p style="font-size:13px;font-weight:500;margin-bottom:2px;">Автоматическая проверка ФГОС</p>
+                  <p style="font-size:12px;color:#888;">Проверять документы на соответствие требованиям при сохранении</p>
+                </div>
+                <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+              </div>
+              <div class="form-group" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+                <div>
+                  <p style="font-size:13px;font-weight:500;margin-bottom:2px;">Уведомлять методиста автоматически</p>
+                  <p style="font-size:12px;color:#888;">При отправке документа на проверку</p>
+                </div>
+                <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+              </div>
+              <div class="form-group" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+                <div>
+                  <p style="font-size:13px;font-weight:500;margin-bottom:2px;">Хранить историю версий</p>
+                  <p style="font-size:12px;color:#888;">Сохранять предыдущие версии документов</p>
+                </div>
+                <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Формат экспорта по умолчанию</label>
+                <select class="select-input" style="width:200px;">
+                  <option>.docx (Word)</option>
+                  <option>.pdf</option>
+                </select>
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button class="btn btn-primary"><i class="ti ti-device-floppy"></i> Сохранить</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Доступ -->
+        <div id="stab-access" class="tab-section">
+          <div class="card">
+            <div class="card-head"><div class="card-title">Права доступа по ролям</div></div>
+            <div class="card-body">
+              <table>
+                <thead><tr><th>Действие</th><th>Преподаватель</th><th>Методист</th><th>Кафедра</th></tr></thead>
+                <tbody>
+                  <tr><td>Создание РПД/ФОС</td>
+                    <td><label class="toggle"><input type="checkbox" checked><span class="slider"></span></label></td>
+                    <td><label class="toggle"><input type="checkbox"><span class="slider"></span></label></td>
+                    <td><label class="toggle"><input type="checkbox"><span class="slider"></span></label></td>
+                  </tr>
+                  <tr><td>Проверка документов</td>
+                    <td><label class="toggle"><input type="checkbox"><span class="slider"></span></label></td>
+                    <td><label class="toggle"><input type="checkbox" checked><span class="slider"></span></label></td>
+                    <td><label class="toggle"><input type="checkbox"><span class="slider"></span></label></td>
+                  </tr>
+                  <tr><td>Утверждение документов</td>
+                    <td><label class="toggle"><input type="checkbox"><span class="slider"></span></label></td>
+                    <td><label class="toggle"><input type="checkbox"><span class="slider"></span></label></td>
+                    <td><label class="toggle"><input type="checkbox" checked><span class="slider"></span></label></td>
+                  </tr>
+                  <tr><td>Управление пользователями</td>
+                    <td><label class="toggle"><input type="checkbox"><span class="slider"></span></label></td>
+                    <td><label class="toggle"><input type="checkbox"><span class="slider"></span></label></td>
+                    <td><label class="toggle"><input type="checkbox" checked><span class="slider"></span></label></td>
+                  </tr>
+                  <tr><td>Загрузка шаблонов</td>
+                    <td><label class="toggle"><input type="checkbox"><span class="slider"></span></label></td>
+                    <td><label class="toggle"><input type="checkbox" checked><span class="slider"></span></label></td>
+                    <td><label class="toggle"><input type="checkbox" checked><span class="slider"></span></label></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+                <button class="btn btn-primary"><i class="ti ti-device-floppy"></i> Сохранить</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== ПРОФИЛЬ ==================== -->
+      <div id="section-profile" class="tab-section">
+        <div class="page-title">Мой профиль</div>
+        <div class="page-sub">Личные данные и настройки аккаунта</div>
+
+        <div class="profile-two-col">
+          <!-- Левая колонка -->
+          <div>
+            <div class="card">
+              <div class="card-body">
+                <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
+                  <div class="avatar-lg">ИИ</div>
+                  <div>
+                    <div style="font-size:16px;font-weight:500;margin-bottom:2px;">Иванов Иван Иванович</div>
+                    <div style="font-size:13px;color:#888;margin-bottom:8px;">ivanov@sibadi.ru</div>
+                    <span class="badge badge-info" style="display:inline-flex;align-items:center;gap:4px;">
+                      <i class="ti ti-school" style="font-size:11px;"></i> Преподаватель
+                    </span>
+                  </div>
+                </div>
+                <button class="btn" style="width:100%;justify-content:center;font-size:12px;">
+                  <i class="ti ti-photo"></i> Загрузить фото
+                </button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div class="card-title">Сведения</div></div>
+              <div class="card-body" style="padding:12px 20px;">
+                <div class="info-row"><i class="ti ti-building"></i><span class="lbl">Учреждение</span><span>СибАДИ</span></div>
+                <div class="info-row"><i class="ti ti-sitemap"></i><span class="lbl">Кафедра</span><span>ИСЭИУ</span></div>
+                <div class="info-row"><i class="ti ti-calendar"></i><span class="lbl">В системе с</span><span>сентябрь 2023</span></div>
+                <div class="info-row"><i class="ti ti-file-check"></i><span class="lbl">Документов</span><span>24 (18 утверждено)</span></div>
+                <div class="info-row"><i class="ti ti-circle-check" style="color:#16a34a;"></i><span class="lbl">Статус</span><span class="badge badge-ok">Активен</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Правая колонка -->
+          <div>
+            <div class="card">
+              <div class="card-head" style="padding-bottom:0;border-bottom:none;">
+                <div class="tab-row" style="margin-bottom:0;flex:1;">
+                  <div class="tab active" onclick="switchTab('ptab', 'info', this)">Личные данные</div>
+                  <div class="tab" onclick="switchTab('ptab', 'security', this)">Безопасность</div>
+                  <div class="tab" onclick="switchTab('ptab', 'notify', this)">Уведомления</div>
+                </div>
+              </div>
+              <div class="card-body">
+
+                <!-- Личные данные -->
+                <div id="ptab-info" class="tab-section active">
+                  <div class="form-grid" id="profile-view-mode">
+                    <div class="form-group"><span class="form-label">Фамилия</span><span class="form-value">Иванов</span></div>
+                    <div class="form-group"><span class="form-label">Имя</span><span class="form-value">Иван</span></div>
+                    <div class="form-group full"><span class="form-label">Отчество</span><span class="form-value">Иванович</span></div>
+                    <div class="form-group full"><span class="form-label">Email</span><span class="form-value">ivanov@sibadi.ru</span></div>
+                    <div class="form-group"><span class="form-label">Учреждение</span><span class="form-value">СибАДИ</span></div>
+                    <div class="form-group"><span class="form-label">Кафедра</span><span class="form-value">ИСЭИУ</span></div>
+                  </div>
+                  <div class="form-grid" id="profile-edit-mode" style="display:none;">
+                    <div class="form-group"><label class="form-label">Фамилия</label><input class="form-input" value="Иванов"></div>
+                    <div class="form-group"><label class="form-label">Имя</label><input class="form-input" value="Иван"></div>
+                    <div class="form-group full"><label class="form-label">Отчество</label><input class="form-input" value="Иванович"></div>
+                    <div class="form-group full"><label class="form-label">Email</label><input class="form-input" value="ivanov@sibadi.ru"></div>
+                    <div class="form-group"><label class="form-label">Учреждение</label><input class="form-input" value="СибАДИ" disabled></div>
+                    <div class="form-group"><label class="form-label">Кафедра</label><input class="form-input" value="ИСЭИУ" disabled></div>
+                  </div>
+                  <div style="margin-top:20px;display:flex;gap:8px;justify-content:flex-end;" id="profile-btn-view">
+                    <button class="btn btn-primary" onclick="toggleProfileEdit()"><i class="ti ti-edit"></i> Редактировать</button>
+                  </div>
+                  <div style="margin-top:20px;display:none;gap:8px;justify-content:flex-end;" id="profile-btn-edit">
+                    <button class="btn" onclick="cancelProfileEdit()">Отмена</button>
+                    <button class="btn btn-primary"><i class="ti ti-check"></i> Сохранить</button>
+                  </div>
+                </div>
+
+                <!-- Безопасность -->
+                <div id="ptab-security" class="tab-section">
+                  <p style="font-size:13px;color:#888;margin-bottom:16px;">Последняя смена пароля: <strong style="color:#1a1a1a;">3 месяца назад</strong></p>
+                  <div class="form-group"><label class="form-label">Текущий пароль</label><input type="password" class="form-input" placeholder="••••••••"></div>
+                  <div class="form-group"><label class="form-label">Новый пароль</label><input type="password" class="form-input" placeholder="••••••••"></div>
+                  <div class="form-group" style="margin-bottom:20px;"><label class="form-label">Повторите новый пароль</label><input type="password" class="form-input" placeholder="••••••••"></div>
+                  <div style="display:flex;justify-content:flex-end;">
+                    <button class="btn btn-primary"><i class="ti ti-lock"></i> Сменить пароль</button>
+                  </div>
+                  <div class="divider-row" style="margin:20px 0 16px;">Опасная зона</div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <div>
+                      <p style="font-size:13px;font-weight:500;margin-bottom:2px;">Удалить аккаунт</p>
+                      <p style="font-size:12px;color:#888;">Это действие необратимо</p>
+                    </div>
+                    <button class="btn btn-danger"><i class="ti ti-trash"></i> Удалить</button>
+                  </div>
+                </div>
+
+                <!-- Уведомления -->
+                <div id="ptab-notify" class="tab-section">
+                  <div style="display:flex;flex-direction:column;gap:14px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0ee;">
+                      <div><p style="font-size:13px;font-weight:500;margin-bottom:2px;">Статус документа изменён</p><p style="font-size:12px;color:#888;">Когда ваш документ утверждён или возвращён</p></div>
+                      <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0ee;">
+                      <div><p style="font-size:13px;font-weight:500;margin-bottom:2px;">Новые шаблоны</p><p style="font-size:12px;color:#888;">Добавлены новые шаблоны РПД или ФОС</p></div>
+                      <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0ee;">
+                      <div><p style="font-size:13px;font-weight:500;margin-bottom:2px;">Системные сообщения</p><p style="font-size:12px;color:#888;">Обновления и технические уведомления</p></div>
+                      <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+                      <button class="btn btn-primary"><i class="ti ti-check"></i> Сохранить</button>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- END sections -->
+
+    </div><!-- end .main -->
+  </div><!-- end .layout -->
+</div><!-- end page-menu -->
+
+<script>
+  const depts = { sibadi: ["ИСЭИУ"] };
+
+  function updateDepts() {
+    const inst = document.getElementById('inst-sel').value;
+    const sel = document.getElementById('dept-sel');
+    sel.innerHTML = '<option value="" disabled selected>Выберите кафедру</option>';
+    sel.disabled = false;
+    (depts[inst] || []).forEach(d => {
+      const o = document.createElement('option');
+      o.value = d; o.textContent = d;
+      sel.appendChild(o);
+    });
+  }
+
+  function goTo(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+  }
+
+  function showSection(name) {
+    // Скрыть все секции
+    document.querySelectorAll('#page-menu .main > .tab-section').forEach(s => s.classList.remove('active'));
+    // Снять active со всех nav-item
+    document.querySelectorAll('#page-menu .nav-item').forEach(i => i.classList.remove('active'));
+    // Показать нужную секцию
+    const sec = document.getElementById('section-' + name);
+    if (sec) sec.classList.add('active');
+    // Подсветить nav
+    const nav = document.getElementById('nav-' + name);
+    if (nav) nav.classList.add('active');
+    // Если не на странице menu — перейти
+    if (!document.getElementById('page-menu').classList.contains('active')) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-menu').classList.add('active');
+    }
+  }
+
+  function switchTab(prefix, name, el) {
+    const parent = el.closest('.tab-section, .main');
+    // Снять active с вкладок в том же tab-row
+    el.closest('.tab-row').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    // Скрыть все tab-section с данным prefix
+    document.querySelectorAll('[id^="' + prefix + '-"]').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById(prefix + '-' + name);
+    if (target) target.classList.add('active');
+  }
+
+  function toggleProfileEdit() {
+    document.getElementById('profile-view-mode').style.display = 'none';
+    document.getElementById('profile-edit-mode').style.display = 'grid';
+    document.getElementById('profile-btn-view').style.display = 'none';
+    document.getElementById('profile-btn-edit').style.display = 'flex';
+  }
+
+  function cancelProfileEdit() {
+    document.getElementById('profile-view-mode').style.display = 'grid';
+    document.getElementById('profile-edit-mode').style.display = 'none';
+    document.getElementById('profile-btn-view').style.display = 'flex';
+    document.getElementById('profile-btn-edit').style.display = 'none';
+  }
+</script>
+
+<!-- ============================================================ -->
+<!-- МОДАЛЬНОЕ ОКНО ЭКСПОРТА -->
+<!-- ============================================================ -->
+<div id="export-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:14px;padding:28px 28px 24px;width:380px;max-width:90vw;box-shadow:0 8px 40px rgba(0,0,0,0.18);">
+    <div style="font-size:16px;font-weight:500;margin-bottom:4px;">Экспорт документа</div>
+    <div style="font-size:13px;color:#888;margin-bottom:20px;" id="export-modal-subtitle">Выберите формат для скачивания</div>
+
+    <!-- Выбор формата -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;">
+      <div id="fmt-docx" onclick="selectFmt('docx')" style="border:2px solid #1a1a1a;border-radius:10px;padding:14px 12px;cursor:pointer;text-align:center;background:#f5f5f3;">
+        <i class="ti ti-file-type-docx" style="font-size:28px;color:#1e40af;display:block;margin-bottom:6px;"></i>
+        <div style="font-size:13px;font-weight:500;">.docx</div>
+        <div style="font-size:11px;color:#888;margin-top:2px;">Microsoft Word</div>
+      </div>
+      <div id="fmt-pdf" onclick="selectFmt('pdf')" style="border:2px solid #e5e5e3;border-radius:10px;padding:14px 12px;cursor:pointer;text-align:center;background:#fff;">
+        <i class="ti ti-file-type-pdf" style="font-size:28px;color:#dc2626;display:block;margin-bottom:6px;"></i>
+        <div style="font-size:13px;font-weight:500;">.pdf</div>
+        <div style="font-size:11px;color:#888;margin-top:2px;">Печать / PDF</div>
+      </div>
+    </div>
+
+    <!-- Опции -->
+    <div style="padding:12px 14px;background:#f5f5f3;border-radius:8px;margin-bottom:20px;font-size:13px;color:#444;display:flex;align-items:center;gap:8px;">
+      <i class="ti ti-info-circle" style="color:#888;flex-shrink:0;"></i>
+      <span id="export-modal-hint">Документ будет сформирован с базовой структурой. После подключения базы данных содержимое будет подставляться автоматически.</span>
+    </div>
+
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn" onclick="closeExportModal()">Отмена</button>
+      <button class="btn btn-primary" id="export-confirm-btn" onclick="doExport()">
+        <i class="ti ti-download"></i> Скачать
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT PREVIEW OVERLAY -->
+<div id="print-preview-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1000;flex-direction:column;">
+  <div style="background:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e5e5e3;flex-shrink:0;">
+    <div style="font-size:14px;font-weight:500;">Предпросмотр перед печатью / сохранением в PDF</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" onclick="doPrint()"><i class="ti ti-printer"></i> Печать / Сохранить PDF</button>
+      <button class="btn" onclick="closePrintPreview()"><i class="ti ti-x"></i> Закрыть</button>
+    </div>
+  </div>
+  <div style="flex:1;overflow-y:auto;background:#e5e5e3;padding:24px;display:flex;justify-content:center;">
+    <div id="print-preview-content" style="background:#fff;width:794px;min-height:1123px;padding:60px 70px;box-shadow:0 4px 20px rgba(0,0,0,0.15);font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#1a1a1a;"></div>
+  </div>
+</div>
+
+<style>
+@media print {
+  body > *:not(#print-frame-wrapper) { display: none !important; }
+  #print-frame-wrapper { display: block !important; }
+}
+</style>
+<div id="print-frame-wrapper" style="display:none;">
+  <iframe id="print-frame" style="width:100%;height:100%;border:none;"></iframe>
+</div>
+
+<script>
+// ── Данные документов-заглушек ──────────────────────────────────
+const DOCS_DATA = [
+  { id:0, name:'Базы данных',      type:'РПД', year:'2024/2025', status:'Утверждён',   sem:3, hours:108, credits:3, control:'Экзамен',   dept:'ИСЭИУ', dir:'09.03.03 Прикладная информатика' },
+  { id:1, name:'Программирование', type:'ФОС', year:'2024/2025', status:'На проверке', sem:4, hours:72,  credits:2, control:'Зачёт',     dept:'ИСЭИУ', dir:'09.03.03 Прикладная информатика' },
+  { id:2, name:'Математика',       type:'РПД', year:'2024/2025', status:'Черновик',    sem:1, hours:144, credits:4, control:'Экзамен',   dept:'ИСЭИУ', dir:'38.03.05 Бизнес-информатика' },
+  { id:3, name:'Физика',           type:'РПД', year:'2023/2024', status:'Утверждён',   sem:2, hours:108, credits:3, control:'Зачёт',     dept:'ИСЭИУ', dir:'38.03.05 Бизнес-информатика' },
+  { id:4, name:'Экономика',        type:'ФОС', year:'2023/2024', status:'Утверждён',   sem:5, hours:72,  credits:2, control:'Зачёт с оценкой', dept:'ИСЭИУ', dir:'23.03.01 Технология транспортных процессов' },
+];
+
+// Данные из формы создания РПД (берём из полей на странице)
+function getRpdFormData() {
+  const inputs = document.querySelectorAll('#section-rpd .form-input, #section-rpd .select-input, #section-rpd .textarea-input');
+  return {
+    name:    inputs[0]?.value || 'Новая дисциплина',
+    code:    inputs[1]?.value || '—',
+    dir:     inputs[2]?.value || '—',
+    year:    inputs[3]?.value || '2024/2025',
+    sem:     inputs[4]?.value || '1',
+    hours:   inputs[5]?.value || '72',
+    credits: inputs[6]?.value || '2',
+    control: inputs[7]?.value || 'Экзамен',
+    dept:    'ИСЭИУ',
+    goals:   inputs[9]?.value || '',
+    ann:     inputs[10]?.value || '',
+  };
+}
+function getFosFormData() {
+  const inputs = document.querySelectorAll('#section-fos .form-input, #section-fos .select-input');
+  return {
+    name:    inputs[0]?.value || 'Новая дисциплина',
+    year:    inputs[1]?.value || '2024/2025',
+    sem:     inputs[2]?.value || '1',
+    control: inputs[3]?.value || 'Экзамен',
+    dept:    'ИСЭИУ',
+  };
+}
+
+// ── Состояние экспорта ──────────────────────────────────────────
+let _exportFmt = 'docx';
+let _exportCtx = null; // { source: 'list'|'rpd'|'fos', docId: number|null }
+
+function selectFmt(fmt) {
+  _exportFmt = fmt;
+  document.getElementById('fmt-docx').style.borderColor = fmt==='docx' ? '#1a1a1a' : '#e5e5e3';
+  document.getElementById('fmt-docx').style.background  = fmt==='docx' ? '#f5f5f3' : '#fff';
+  document.getElementById('fmt-pdf').style.borderColor  = fmt==='pdf'  ? '#1a1a1a' : '#e5e5e3';
+  document.getElementById('fmt-pdf').style.background   = fmt==='pdf'  ? '#f5f5f3' : '#fff';
+}
+
+// Открыть модалку для конкретного документа из таблицы
+function openExportModal(docId) {
+  _exportCtx = { source: 'list', docId };
+  const doc = DOCS_DATA[docId];
+  document.getElementById('export-modal-subtitle').textContent =
+    doc ? `${doc.name} — ${doc.type} (${doc.year})` : 'Выберите формат для скачивания';
+  selectFmt('docx');
+  document.getElementById('export-modal').style.display = 'flex';
+}
+
+// Открыть модалку из формы РПД
+function openExportRpd() {
+  _exportCtx = { source: 'rpd' };
+  const d = getRpdFormData();
+  document.getElementById('export-modal-subtitle').textContent =
+    `${d.name || 'Новая дисциплина'} — РПД (${d.year})`;
+  selectFmt('docx');
+  document.getElementById('export-modal').style.display = 'flex';
+}
+
+// Открыть модалку из формы ФОС
+function openExportFos() {
+  _exportCtx = { source: 'fos' };
+  const d = getFosFormData();
+  document.getElementById('export-modal-subtitle').textContent =
+    `${d.name || 'Новая дисциплина'} — ФОС (${d.year})`;
+  selectFmt('docx');
+  document.getElementById('export-modal').style.display = 'flex';
+}
+
+function closeExportModal() {
+  document.getElementById('export-modal').style.display = 'none';
+}
+
+// ── Основной экспорт ────────────────────────────────────────────
+function doExport() {
+  closeExportModal();
+  let data;
+  if (_exportCtx.source === 'list') {
+    data = DOCS_DATA[_exportCtx.docId];
+  } else if (_exportCtx.source === 'rpd') {
+    const f = getRpdFormData();
+    data = { name: f.name, type:'РПД', year: f.year, sem: f.sem, hours: f.hours,
+             credits: f.credits, control: f.control, dept: f.dept, dir: f.dir,
+             goals: f.goals, ann: f.ann, code: f.code };
+  } else {
+    const f = getFosFormData();
+    data = { name: f.name, type:'ФОС', year: f.year, sem: f.sem, control: f.control, dept: f.dept };
+  }
+
+  if (_exportFmt === 'docx') {
+    exportDocx(data);
+  } else {
+    showPrintPreview(data);
+  }
+}
+
+// ── DOCX генерация ──────────────────────────────────────────────
+async function exportDocx(data) {
+  const btn = document.getElementById('export-confirm-btn');
+
+  // Ждём загрузки библиотеки
+  if (typeof docx === 'undefined') {
+    alert('Библиотека docx ещё загружается, попробуйте через секунду.');
+    return;
+  }
+
+  const {
+    Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+    AlignmentType, HeadingLevel, WidthType, BorderStyle, ShadingType,
+    VerticalAlign, PageNumber, Header, Footer, LevelFormat
+  } = docx;
+
+  const border = { style: BorderStyle.SINGLE, size: 1, color: 'CCCCCC' };
+  const borders = { top: border, bottom: border, left: border, right: border };
+  const cellMargins = { top: 80, bottom: 80, left: 120, right: 120 };
+  const W = 9500; // content width DXA (A4 with 1.5cm margins ~= 9500)
+  const COL1 = 3500, COL2 = W - COL1;
+
+  function h(text, level) {
+    return new Paragraph({
+      heading: level,
+      spacing: { before: 240, after: 120 },
+      children: [new TextRun({ text, bold: true, size: level === HeadingLevel.HEADING_1 ? 28 : 24 })]
+    });
+  }
+  function p(text, opts={}) {
+    return new Paragraph({
+      spacing: { before: 80, after: 80 },
+      alignment: opts.center ? AlignmentType.CENTER : AlignmentType.JUSTIFIED,
+      children: [new TextRun({ text: text||'', size: 24, bold: opts.bold||false })]
+    });
+  }
+  function tableRow2(label, value) {
+    return new TableRow({ children: [
+      new TableCell({ borders, margins: cellMargins, width: { size: COL1, type: WidthType.DXA },
+        shading: { fill: 'F5F5F5', type: ShadingType.CLEAR },
+        children: [new Paragraph({ children: [new TextRun({ text: label, size: 22, bold: true })] })] }),
+      new TableCell({ borders, margins: cellMargins, width: { size: COL2, type: WidthType.DXA },
+        children: [new Paragraph({ children: [new TextRun({ text: String(value||'—'), size: 22 })] })] }),
+    ]});
+  }
+
+  const isRpd = data.type === 'РПД';
+
+  // ── Содержимое документа ──
+  const children = [
+    // Титульный лист
+    p('Министерство науки и высшего образования Российской Федерации', { center: true }),
+    p('Федеральное государственное бюджетное образовательное учреждение', { center: true }),
+    p('высшего образования', { center: true }),
+    p('"Сибирский государственный автомобильно-дорожный университет (СибАДИ)"', { center: true, bold: true }),
+    p(''), p(''), p(''),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 240, after: 240 },
+      children: [new TextRun({ text: isRpd
+        ? 'РАБОЧАЯ ПРОГРАММА ДИСЦИПЛИНЫ'
+        : 'ФОНД ОЦЕНОЧНЫХ СРЕДСТВ', bold: true, size: 32 })]
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 120, after: 360 },
+      children: [new TextRun({ text: data.name || '—', bold: true, size: 28 })]
+    }),
+    p(''), p(''), p(''),
+    p(`Направление подготовки: ${data.dir || '—'}`, { center: true }),
+    p(`Кафедра: ${data.dept || 'ИСЭИУ'}`, { center: true }),
+    p(`Учебный год: ${data.year || '—'}`, { center: true }),
+    p(''), p(''), p(''),
+    p(`г. Омск, ${new Date().getFullYear()}`, { center: true }),
+    new Paragraph({ pageBreakBefore: true, children: [] }),
+
+    // 1. Общие сведения
+    h('1. ОБЩИЕ СВЕДЕНИЯ О ДИСЦИПЛИНЕ', HeadingLevel.HEADING_1),
+    new Table({
+      width: { size: W, type: WidthType.DXA },
+      columnWidths: [COL1, COL2],
+      rows: [
+        tableRow2('Наименование дисциплины', data.name),
+        ...(isRpd ? [tableRow2('Код дисциплины', data.code || '—')] : []),
+        tableRow2('Направление подготовки', data.dir || '—'),
+        tableRow2('Кафедра', data.dept || 'ИСЭИУ'),
+        tableRow2('Учебный год', data.year || '—'),
+        tableRow2('Семестр', String(data.sem || '—')),
+        ...(isRpd ? [
+          tableRow2('Трудоёмкость (часов)', String(data.hours || '—')),
+          tableRow2('Зачётные единицы', String(data.credits || '—')),
+        ] : []),
+        tableRow2('Форма промежуточной аттестации', data.control || '—'),
+      ]
+    }),
+    p(''),
+  ];
+
+  if (isRpd) {
+    children.push(
+      h('2. ЦЕЛИ ОСВОЕНИЯ ДИСЦИПЛИНЫ', HeadingLevel.HEADING_1),
+      p(data.goals || 'Целью освоения дисциплины является формирование у обучающихся теоретических знаний и практических навыков в области ' + data.name + '.'),
+      p(''),
+      h('3. МЕСТО ДИСЦИПЛИНЫ В СТРУКТУРЕ ОПОП', HeadingLevel.HEADING_1),
+      p('Дисциплина входит в блок Б1 «Дисциплины (модули)» учебного плана образовательной программы.'),
+      p(''),
+      h('4. КОМПЕТЕНЦИИ ОБУЧАЮЩИХСЯ', HeadingLevel.HEADING_1),
+      p('Дисциплина направлена на формирование следующих компетенций:'),
+      new Paragraph({ spacing: {before:60,after:60}, numbering: { reference:'items', level:0 },
+        children:[new TextRun({text:'ОПК-1 — Способен применять знания в области информационных технологий', size:22})] }),
+      new Paragraph({ spacing: {before:60,after:60}, numbering: { reference:'items', level:0 },
+        children:[new TextRun({text:'ОПК-2 — Способен разрабатывать алгоритмы и программные средства', size:22})] }),
+      p(''),
+      h('5. СОДЕРЖАНИЕ ДИСЦИПЛИНЫ', HeadingLevel.HEADING_1),
+      p('Раздел 1. Теоретические основы дисциплины'),
+      p('Раздел 2. Методы и инструменты'),
+      p('Раздел 3. Практическое применение'),
+      p(''),
+      h('6. УЧЕБНО-МЕТОДИЧЕСКОЕ ОБЕСПЕЧЕНИЕ', HeadingLevel.HEADING_1),
+      p('Основная литература:'),
+      new Paragraph({ spacing:{before:60,after:60}, numbering:{reference:'nums',level:0},
+        children:[new TextRun({text:'Учебник по ' + data.name + '. — М.: Издательство, 2023.', size:22})] }),
+      p(''),
+      h('7. МАТЕРИАЛЬНО-ТЕХНИЧЕСКОЕ ОБЕСПЕЧЕНИЕ', HeadingLevel.HEADING_1),
+      p('Для проведения занятий используются: учебные аудитории, компьютерные классы, лабораторное оборудование кафедры ' + (data.dept||'ИСЭИУ') + '.'),
+    );
+  } else {
+    // ФОС
+    children.push(
+      h('2. ПАСПОРТ ФОНДА ОЦЕНОЧНЫХ СРЕДСТВ', HeadingLevel.HEADING_1),
+      p('Настоящий ФОС предназначен для оценки сформированности компетенций обучающихся по дисциплине «' + data.name + '».'),
+      p(''),
+      h('3. ПЕРЕЧЕНЬ ОЦЕНОЧНЫХ СРЕДСТВ', HeadingLevel.HEADING_1),
+      new Table({
+        width: { size: W, type: WidthType.DXA },
+        columnWidths: [500, 2500, 3000, 3500],
+        rows: [
+          new TableRow({ children: [
+            new TableCell({ borders, margins: cellMargins, width:{size:500,type:WidthType.DXA},
+              shading:{fill:'F5F5F5',type:ShadingType.CLEAR},
+              children:[new Paragraph({children:[new TextRun({text:'№',bold:true,size:22})]})] }),
+            new TableCell({ borders, margins: cellMargins, width:{size:2500,type:WidthType.DXA},
+              shading:{fill:'F5F5F5',type:ShadingType.CLEAR},
+              children:[new Paragraph({children:[new TextRun({text:'Вид оценочного средства',bold:true,size:22})]})] }),
+            new TableCell({ borders, margins: cellMargins, width:{size:3000,type:WidthType.DXA},
+              shading:{fill:'F5F5F5',type:ShadingType.CLEAR},
+              children:[new Paragraph({children:[new TextRun({text:'Компетенции',bold:true,size:22})]})] }),
+            new TableCell({ borders, margins: cellMargins, width:{size:3500,type:WidthType.DXA},
+              shading:{fill:'F5F5F5',type:ShadingType.CLEAR},
+              children:[new Paragraph({children:[new TextRun({text:'Форма контроля',bold:true,size:22})]})] }),
+          ]}),
+          new TableRow({ children: [
+            new TableCell({ borders, margins: cellMargins, width:{size:500,type:WidthType.DXA},
+              children:[new Paragraph({children:[new TextRun({text:'1',size:22})]})] }),
+            new TableCell({ borders, margins: cellMargins, width:{size:2500,type:WidthType.DXA},
+              children:[new Paragraph({children:[new TextRun({text:'Контрольная работа',size:22})]})] }),
+            new TableCell({ borders, margins: cellMargins, width:{size:3000,type:WidthType.DXA},
+              children:[new Paragraph({children:[new TextRun({text:'ОПК-1, ОПК-2',size:22})]})] }),
+            new TableCell({ borders, margins: cellMargins, width:{size:3500,type:WidthType.DXA},
+              children:[new Paragraph({children:[new TextRun({text:'Текущий контроль',size:22})]})] }),
+          ]}),
+          new TableRow({ children: [
+            new TableCell({ borders, margins: cellMargins, width:{size:500,type:WidthType.DXA},
+              children:[new Paragraph({children:[new TextRun({text:'2',size:22})]})] }),
+            new TableCell({ borders, margins: cellMargins, width:{size:2500,type:WidthType.DXA},
+              children:[new Paragraph({children:[new TextRun({text:'Тестирование',size:22})]})] }),
+            new TableCell({ borders, margins: cellMargins, width:{size:3000,type:WidthType.DXA},
+              children:[new Paragraph({children:[new TextRun({text:'ОПК-1',size:22})]})] }),
+            new TableCell({ borders, margins: cellMargins, width:{size:3500,type:WidthType.DXA},
+              children:[new Paragraph({children:[new TextRun({text:'Текущий контроль',size:22})]})] }),
+          ]}),
+          new TableRow({ children: [
+            new TableCell({ borders, margins: cellMargins, width:{size:500,type:WidthType.DXA},
+              children:[new Paragraph({children:[new TextRun({text:'3',size:22})]})] }),
+            new TableCell({ borders, margins: cellMargins, width:{size:2500,type:WidthType.DXA},
+              children:[new Paragraph({children:[new TextRun({text:data.control === 'Экзамен' ? 'Экзаменационные билеты' : 'Зачётные вопросы',size:22})]})] }),
+            new TableCell({ borders, margins: cellMargins, width:{size:3000,type:WidthType.DXA},
+              children:[new Paragraph({children:[new TextRun({text:'ОПК-1, ОПК-2',size:22})]})] }),
+            new TableCell({ borders, margins: cellMargins, width:{size:3500,type:WidthType.DXA},
+              children:[new Paragraph({children:[new TextRun({text:'Промежуточная аттестация',size:22})]})] }),
+          ]}),
+        ]
+      }),
+      p(''),
+      h('4. КРИТЕРИИ ОЦЕНИВАНИЯ', HeadingLevel.HEADING_1),
+      new Table({
+        width:{size:W,type:WidthType.DXA}, columnWidths:[2000,1500,W-3500],
+        rows:[
+          new TableRow({children:[
+            new TableCell({borders,margins:cellMargins,width:{size:2000,type:WidthType.DXA},shading:{fill:'F5F5F5',type:ShadingType.CLEAR},
+              children:[new Paragraph({children:[new TextRun({text:'Оценка',bold:true,size:22})]})] }),
+            new TableCell({borders,margins:cellMargins,width:{size:1500,type:WidthType.DXA},shading:{fill:'F5F5F5',type:ShadingType.CLEAR},
+              children:[new Paragraph({children:[new TextRun({text:'Баллы (БРС)',bold:true,size:22})]})] }),
+            new TableCell({borders,margins:cellMargins,width:{size:W-3500,type:WidthType.DXA},shading:{fill:'F5F5F5',type:ShadingType.CLEAR},
+              children:[new Paragraph({children:[new TextRun({text:'Критерии',bold:true,size:22})]})] }),
+          ]}),
+          ...(['Отлично / Зачтено|86–100|Глубокое знание материала, отсутствие ошибок',
+               'Хорошо|71–85|Незначительные ошибки, материал усвоен',
+               'Удовлетворительно|56–70|Существенные ошибки, частичное усвоение',
+               'Неудовлетворительно / Не зачтено|0–55|Материал не усвоен'].map(row => {
+            const [grade, score, criteria] = row.split('|');
+            return new TableRow({children:[
+              new TableCell({borders,margins:cellMargins,width:{size:2000,type:WidthType.DXA},
+                children:[new Paragraph({children:[new TextRun({text:grade,size:22})]})] }),
+              new TableCell({borders,margins:cellMargins,width:{size:1500,type:WidthType.DXA},
+                children:[new Paragraph({children:[new TextRun({text:score,size:22})]})] }),
+              new TableCell({borders,margins:cellMargins,width:{size:W-3500,type:WidthType.DXA},
+                children:[new Paragraph({children:[new TextRun({text:criteria,size:22})]})] }),
+            ]});
+          }))
+        ]
+      }),
+    );
+  }
+
+  const doc2 = new Document({
+    numbering: {
+      config: [
+        { reference:'items', levels:[{ level:0, format:LevelFormat.BULLET, text:'–',
+            alignment:AlignmentType.LEFT, style:{paragraph:{indent:{left:720,hanging:360}}} }] },
+        { reference:'nums', levels:[{ level:0, format:LevelFormat.DECIMAL, text:'%1.',
+            alignment:AlignmentType.LEFT, style:{paragraph:{indent:{left:720,hanging:360}}} }] },
+      ]
+    },
+    styles: {
+      default: { document: { run: { font:'Times New Roman', size:24 } } },
+      paragraphStyles: [
+        { id:'Heading1', name:'Heading 1', basedOn:'Normal', next:'Normal', quickFormat:true,
+          run:{ size:28, bold:true, font:'Arial' },
+          paragraph:{ spacing:{before:240,after:120}, outlineLevel:0 } },
+      ]
+    },
+    sections: [{
+      properties: {
+        page: {
+          size: { width: 11906, height: 16838 },
+          margin: { top: 1134, right: 850, bottom: 1134, left: 1701 }
+        }
+      },
+      headers: {
+        default: new Header({ children: [
+          new Paragraph({
+            alignment: AlignmentType.RIGHT,
+            border: { bottom: { style: BorderStyle.SINGLE, size: 4, color:'CCCCCC' } },
+            spacing: { after: 120 },
+            children: [new TextRun({ text: `СибАДИ | ${data.name} | ${data.type}`, size: 18, color:'888888' })]
+          })
+        ]})
+      },
+      footers: {
+        default: new Footer({ children: [
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            border: { top: { style: BorderStyle.SINGLE, size: 4, color:'CCCCCC' } },
+            spacing: { before: 120 },
+            children: [
+              new TextRun({ text: 'Стр. ', size: 18, color:'888888' }),
+              new TextRun({ children: [PageNumber.CURRENT], size: 18, color:'888888' }),
+              new TextRun({ text: ' из ', size: 18, color:'888888' }),
+              new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 18, color:'888888' }),
+            ]
+          })
+        ]})
+      },
+      children
+    }]
+  });
+
+  const buffer = await Packer.toBuffer(doc2);
+  const blob = new Blob([buffer], { type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${data.type}_${(data.name||'document').replace(/\s+/g,'_')}_${data.year||''}.docx`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── PDF / Печать ────────────────────────────────────────────────
+function showPrintPreview(data) {
+  const isRpd = data.type === 'РПД';
+  const html = `
+    <style>
+      body { font-family: 'Times New Roman', serif; font-size: 14pt; color: #000; margin: 0; }
+      h1 { font-size: 14pt; text-align: center; text-transform: uppercase; margin: 24pt 0 12pt; }
+      h2 { font-size: 13pt; margin: 18pt 0 8pt; }
+      p  { margin: 6pt 0; text-align: justify; }
+      table { width: 100%; border-collapse: collapse; margin: 10pt 0; }
+      th, td { border: 1px solid #999; padding: 6pt 8pt; font-size: 12pt; }
+      th { background: #f0f0f0; font-weight: bold; }
+      .center { text-align: center; }
+      .title-block { text-align: center; margin-top: 60pt; }
+      .title-block h1 { font-size: 16pt; text-transform: uppercase; margin: 20pt 0 8pt; }
+      .title-block .disc { font-size: 14pt; margin: 8pt 0; }
+    </style>
+    <div class="center" style="font-size:12pt;">
+      Министерство науки и высшего образования Российской Федерации<br>
+      ФГБОУ ВО «Сибирский государственный автомобильно-дорожный университет (СибАДИ)»
+    </div>
+    <div class="title-block">
+      <h1>${isRpd ? 'Рабочая программа дисциплины' : 'Фонд оценочных средств'}</h1>
+      <div class="disc"><b>${data.name || '—'}</b></div>
+      <p style="margin-top:12pt;">${data.dir || '—'}</p>
+      <p>Кафедра: ${data.dept || 'ИСЭИУ'}</p>
+      <p>Учебный год: ${data.year || '—'}</p>
+      <p style="margin-top:60pt;">г. Омск, ${new Date().getFullYear()}</p>
+    </div>
+    <div style="page-break-before:always;"></div>
+    <h1>1. Общие сведения о дисциплине</h1>
+    <table>
+      <tr><th style="width:40%;">Параметр</th><th>Значение</th></tr>
+      <tr><td>Наименование дисциплины</td><td>${data.name || '—'}</td></tr>
+      ${isRpd ? `<tr><td>Код дисциплины</td><td>${data.code || '—'}</td></tr>` : ''}
+      <tr><td>Направление подготовки</td><td>${data.dir || '—'}</td></tr>
+      <tr><td>Кафедра</td><td>${data.dept || 'ИСЭИУ'}</td></tr>
+      <tr><td>Учебный год</td><td>${data.year || '—'}</td></tr>
+      <tr><td>Семестр</td><td>${data.sem || '—'}</td></tr>
+      ${isRpd ? `<tr><td>Трудоёмкость (часов)</td><td>${data.hours || '—'}</td></tr>
+      <tr><td>Зачётные единицы</td><td>${data.credits || '—'}</td></tr>` : ''}
+      <tr><td>Форма промежуточной аттестации</td><td>${data.control || '—'}</td></tr>
+    </table>
+    ${isRpd ? `
+    <h1>2. Цели освоения дисциплины</h1>
+    <p>${data.goals || 'Целью освоения дисциплины является формирование у обучающихся теоретических знаний и практических навыков в области ' + data.name + '.'}</p>
+    <h1>3. Место дисциплины в структуре ОПОП</h1>
+    <p>Дисциплина входит в блок Б1 «Дисциплины (модули)» учебного плана образовательной программы.</p>
+    <h1>4. Планируемые результаты обучения</h1>
+    <p>Дисциплина направлена на формирование компетенций ОПК-1, ОПК-2.</p>
+    ` : `
+    <h1>2. Паспорт ФОС</h1>
+    <p>Настоящий ФОС предназначен для оценки сформированности компетенций по дисциплине «${data.name}».</p>
+    <h1>3. Перечень оценочных средств</h1>
+    <table>
+      <tr><th>№</th><th>Вид оценочного средства</th><th>Компетенции</th><th>Форма контроля</th></tr>
+      <tr><td>1</td><td>Контрольная работа</td><td>ОПК-1, ОПК-2</td><td>Текущий контроль</td></tr>
+      <tr><td>2</td><td>Тестирование</td><td>ОПК-1</td><td>Текущий контроль</td></tr>
+      <tr><td>3</td><td>${data.control === 'Экзамен' ? 'Экзаменационные билеты' : 'Зачётные вопросы'}</td><td>ОПК-1, ОПК-2</td><td>Промежуточная аттестация</td></tr>
+    </table>
+    <h1>4. Критерии оценивания</h1>
+    <table>
+      <tr><th>Оценка</th><th>Баллы</th><th>Критерии</th></tr>
+      <tr><td>Отлично / Зачтено</td><td>86–100</td><td>Глубокое знание материала, отсутствие ошибок</td></tr>
+      <tr><td>Хорошо</td><td>71–85</td><td>Незначительные ошибки, материал усвоен в целом</td></tr>
+      <tr><td>Удовлетворительно</td><td>56–70</td><td>Существенные ошибки, частичное усвоение материала</td></tr>
+      <tr><td>Неудовлетворительно</td><td>0–55</td><td>Материал не усвоен</td></tr>
+    </table>
+    `}
+  `;
+
+  document.getElementById('print-preview-content').innerHTML = html;
+  document.getElementById('print-preview-overlay').style.display = 'flex';
+  window._printData = { html, name: data.name, type: data.type, year: data.year };
+}
+
+function closePrintPreview() {
+  document.getElementById('print-preview-overlay').style.display = 'none';
+}
+
+function doPrint() {
+  const d = window._printData;
+  const frame = document.getElementById('print-frame');
+  const wrapper = document.getElementById('print-frame-wrapper');
+  wrapper.style.cssText = 'position:fixed;inset:0;z-index:9999;';
+  frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+    <style>
+      @page { size: A4; margin: 20mm 15mm 20mm 30mm; }
+      body { font-family: 'Times New Roman', serif; font-size: 14pt; color: #000; margin: 0; }
+      h1 { font-size: 14pt; text-align: center; text-transform: uppercase; margin: 24pt 0 12pt; }
+      p  { margin: 6pt 0; text-align: justify; }
+      table { width: 100%; border-collapse: collapse; margin: 10pt 0; }
+      th, td { border: 1px solid #999; padding: 6pt 8pt; font-size: 12pt; }
+      th { background: #f0f0f0; font-weight: bold; }
+      .center { text-align: center; }
+    </style>
+    </head><body>${d?.html || ''}</body></html>`;
+  frame.onload = () => {
+    frame.contentWindow.print();
+    setTimeout(() => {
+      wrapper.style.cssText = 'display:none;';
+      closePrintPreview();
+    }, 1000);
+  };
+}
+
+// ── Закрытие модалки по клику вне неё ──────────────────────────
+document.getElementById('export-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeExportModal();
+});
+</script>
+
+</body>
+</html>
